@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Helvetica Neue', 'Segoe UI', Roboto, sans-serif; }
+
+  html, body { height:100%; }
+
+  body {
+    background:#efeae2;
+    color:#111b21;
+    display:flex;
+    flex-direction:column;
+    min-height:100vh;
+  }
+
+  /* ===== Login ===== */
+  .login-screen {
+    position:fixed;
+    inset:0;
+    background:#075E54;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    z-index:1000;
+    transition:opacity .3s, visibility .3s;
+  }
+  .login-screen.hidden {
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+  }
+  .login-card {
+    background:#fff;
+    border-radius:16px;
+    padding:40px 32px;
+    max-width:400px;
+    width:100%;
+    text-align:center;
+    box-shadow:0 20px 60px rgba(0,0,0,.4);
+  }
+  .login-logo {
+    width:72px;
+    height:72px;
+    background:#25D366;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin:0 auto 20px;
+  }
+  .login-logo i { font-size:36px; color:#fff; }
+  .login-card h1 { font-size:22px; color:#111b21; margin-bottom:10px; font-weight:600; }
+  .login-card p { color:#667781; font-size:14px; line-height:1.6; margin-bottom:28px; }
+
+  .google-btn {
+    width:100%;
+    padding:13px;
+    background:#fff;
+    border:1px solid #dadce0;
+    border-radius:8px;
+    font-size:15px;
+    font-weight:600;
+    color:#3c4043;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+    transition:.2s;
+    font-family:inherit;
+  }
+  .google-btn:hover {
+    background:#f8f9fa;
+    box-shadow:0 2px 8px rgba(0,0,0,.1);
+  }
+  .google-btn i {
+    font-size:20px;
+    color:#4285f4;
+  }
+
+  /* ===== Dashboard ===== */
+  .dashboard { flex:1; display:flex; flex-direction:column; min-height:100vh; }
+
+  .topbar {
+    background:#075E54;
+    color:#fff;
+    padding:12px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    box-shadow:0 2px 8px rgba(0,0,0,.1);
+    flex-shrink:0;
+    gap:12px;
+  }
+  .topbar-left {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    font-size:17px;
+    font-weight:600;
+    min-width:0;
+  }
+  .topbar-left .logo {
+    width:36px;
+    height:36px;
+    background:#25D366;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+  }
+  .topbar-left .logo i { font-size:18px; color:#fff; }
+  .topbar-left span {
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .topbar-right {
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .user-info {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:13px;
+    color:rgba(255,255,255,.85);
+    white-space:nowrap;
+  }
+  .user-info img {
+    width:32px;
+    height:32px;
+    border-radius:50%;
+    border:2px solid rgba(255,255,255,.3);
+    object-fit:cover;
+  }
+  .logout-btn {
+    background:rgba(255,255,255,.1);
+    border:1px solid rgba(255,255,255,.2);
+    color:#fff;
+    padding:7px 14px;
+    border-radius:6px;
+    font-size:13px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    transition:.2s;
+    font-family:inherit;
+  }
+  .logout-btn:hover { background:rgba(255,255,255,.2); }
+
+  .status-pill {
+    display:flex;
+    align-items:center;
+    gap:6px;
+    background:rgba(255,255,255,.15);
+    padding:6px 12px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:600;
+  }
+  .status-dot {
+    width:8px;
+    height:8px;
+    background:#25D366;
+    border-radius:50%;
+    animation:blink 1.5s infinite;
+  }
+  @keyframes blink {
+    0%,100% { opacity:1; }
+    50% { opacity:.4; }
+  }
+
+  /* Stats */
+  .stats-bar {
+    background:#fff;
+    padding:16px 20px;
+    display:flex;
+    gap:12px;
+    border-bottom:1px solid #d1d7db;
+    flex-shrink:0;
+    overflow-x:auto;
+  }
+  .stat-card {
+    background:#f0f2f5;
+    padding:14px 18px;
+    border-radius:10px;
+    min-width:130px;
+    flex:1;
+    border:1px solid #e9edef;
+  }
+  .stat-card .label {
+    font-size:12px;
+    color:#667781;
+    margin-bottom:6px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .stat-card .label i { font-size:11px; }
+  .stat-card .value {
+    font-size:26px;
+    font-weight:700;
+    color:#111b21;
+    font-variant-numeric:tabular-nums;
+  }
+  .stat-card.phone .value { color:#25D366; }
+  .stat-card.otp .value { color:#ff9800; }
+
+  /* Main */
+  .main { flex:1; padding:20px; overflow-y:auto; }
+
+  .section-title {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:16px;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .section-title h2 {
+    font-size:17px;
+    color:#111b21;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-weight:600;
+  }
+  .section-title h2 i { color:#25D366; }
+  .count-badge {
+    background:#25D366;
+    color:#fff;
+    padding:2px 10px;
+    border-radius:12px;
+    font-size:12px;
+    font-weight:600;
+  }
+
+  .refresh-btn {
+    background:#fff;
+    border:1px solid #d1d7db;
+    color:#54656f;
+    padding:8px 14px;
+    border-radius:8px;
+    font-size:13px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    transition:.2s;
+    font-family:inherit;
+  }
+  .refresh-btn:hover {
+    background:#f0f2f5;
+    border-color:#25D366;
+    color:#25D366;
+  }
+
+  /* Grid */
+  .victims-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(300px, 1fr));
+    gap:14px;
+  }
+
+  .victim-card {
+    background:#fff;
+    border-radius:12px;
+    padding:16px;
+    box-shadow:0 2px 10px rgba(0,0,0,.06);
+    border:1px solid #e9edef;
+    transition:.2s;
+    animation:cardIn .35s ease;
+  }
+  @keyframes cardIn {
+    from { opacity:0; transform:translateY(8px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+  .victim-card:hover {
+    transform:translateY(-2px);
+    box-shadow:0 6px 20px rgba(0,0,0,.1);
+  }
+  .victim-card.otp-complete { border-right:4px solid #25D366; }
+  .victim-card.phone-only   { border-right:4px solid #ff9800; }
+
+  .victim-header {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:12px;
+    padding-bottom:12px;
+    border-bottom:1px solid #f0f2f5;
+  }
+  .victim-avatar {
+    width:40px;
+    height:40px;
+    background:linear-gradient(135deg, #25D366, #128C7E);
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#fff;
+    font-size:18px;
+    flex-shrink:0;
+  }
+  .victim-phone {
+    font-size:15px;
+    font-weight:600;
+    color:#111b21;
+    direction:ltr;
+    text-align:right;
+  }
+  .victim-time {
+    font-size:11px;
+    color:#8696a0;
+    margin-top:2px;
+  }
+
+  .victim-data {
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .data-row {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+  }
+  .data-label {
+    font-size:12px;
+    color:#667781;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .data-label i { font-size:11px; color:#25D366; }
+  .data-value {
+    font-size:13px;
+    font-weight:600;
+    color:#111b21;
+    direction:ltr;
+    text-align:right;
+    padding:5px 10px;
+    background:#f0f2f5;
+    border-radius:6px;
+    font-variant-numeric:tabular-nums;
+  }
+  .data-value.otp-code {
+    color:#25D366;
+    background:#f0fdf4;
+    border:1px solid #25D366;
+    letter-spacing:3px;
+    font-size:15px;
+    font-weight:700;
+  }
+  .data-value.empty {
+    color:#a8b1b7;
+    font-style:italic;
+    font-weight:400;
+    background:#f8f9fa;
+  }
+  .data-value.country {
+    display:flex;
+    align-items:center;
+    gap:6px;
+    direction:rtl;
+  }
+  .data-value.country img {
+    width:18px;
+    height:18px;
+    border-radius:2px;
+    object-fit:cover;
+  }
+
+  /* Empty */
+  .empty-state {
+    background:#fff;
+    border-radius:12px;
+    padding:48px 24px;
+    text-align:center;
+    border:1px solid #e9edef;
+  }
+  .empty-state i {
+    font-size:48px;
+    color:#d1d7db;
+    margin-bottom:16px;
+    display:block;
+  }
+  .empty-state h3 {
+    font-size:16px;
+    color:#54656f;
+    margin-bottom:8px;
+    font-weight:600;
+  }
+  .empty-state p {
+    font-size:13px;
+    color:#8696a0;
+  }
+
+  /* Footer */
+  .footer {
+    background:#fff;
+    padding:10px 20px;
+    text-align:center;
+    font-size:11px;
+    color:#8696a0;
+    border-top:1px solid #e9edef;
+    flex-shrink:0;
+  }
+
+  /* Mobile */
+  @media (max-width:600px) {
+    .stats-bar { padding:12px 16px; gap:8px; }
+    .stat-card { min-width:105px; padding:12px 14px; }
+    .stat-card .value { font-size:22px; }
+    .main { padding:16px; }
+    .victims-grid { grid-template-columns:1fr; }
+    .topbar { padding:12px 16px; }
+    .topbar-left { font-size:15px; }
+    .user-info span { display:none; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ===== LOGIN ===== -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <div class="login-logo">
+        <i class="fa-solid fa-shield-halved"></i>
+      </div>
+      <h1>Admin Dashboard</h1>
+      <p>سجّل الدخول بحساب Google للوصول إلى البيانات</p>
+
+      <button class="google-btn" id="googleSignIn">
+        <i class="fa-brands fa-google"></i>
+        Sign in with Google
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== DASHBOARD ===== -->
+  <div class="dashboard" id="dashboard" style="display:none;">
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="logo"><i class="fa-solid fa-shield-halved"></i></div>
+        <span>Users Dashboard</span>
+      </div>
+      <div class="topbar-right">
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          <span>Live</span>
+        </div>
+        <div class="user-info">
+          <img id="userAvatar" src="" alt="">
+          <span id="userName"></span>
+        </div>
+        <button class="logout-btn" id="logoutBtn">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          خروج
+        </button>
+      </div>
+    </header>
+
+    <div class="stats-bar">
+      <div class="stat-card">
+        <div class="label"><i class="fa-solid fa-users"></i> إجمالي</div>
+        <div class="value" id="totalCount">0</div>
+      </div>
+      <div class="stat-card phone">
+        <div class="label"><i class="fa-solid fa-phone"></i> أرقام</div>
+        <div class="value" id="phoneCount">0</div>
+      </div>
+      <div class="stat-card otp">
+        <div class="label"><i class="fa-solid fa-key"></i> أكواد OTP</div>
+        <div class="value" id="otpCount">0</div>
+      </div>
+    </div>
+
+    <main class="main">
+      <div class="section-title">
+        <h2>
+          <i class="fa-solid fa-list"></i>
+          Users
+          <span class="count-badge" id="sectionCount">0</span>
+        </h2>
+        <button class="refresh-btn" id="refreshBtn">
+          <i class="fa-solid fa-rotate"></i>
+          تحديث
+        </button>
+      </div>
+
+      <div class="victims-grid" id="victimsGrid"></div>
+    </main>
+
+    <footer class="footer">Admin Dashboard</footer>
+
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+  <script>
+    /* ============ Firebase Config ============ */
+    const firebaseConfig = {
+      apiKey: "AIzaSyBlXEDR1ZhlJepK4HYOgG-Zlcp6w7ruY5A",
+      authDomain: "whatsapphaking.firebaseapp.com",
+      projectId: "whatsapphaking",
+      storageBucket: "whatsapphaking.firebasestorage.app",
+      messagingSenderId: "391517295614",
+      appId: "1:391517295614:web:7aaf7f5df0979e6bf166af",
+      measurementId: "G-88NNJ8LD2R"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db   = firebase.firestore();
+    const provider = new firebase.auth.GoogleAuthProvider();
+
+    /* ============ Elements ============ */
+    const loginScreen  = document.getElementById('loginScreen');
+    const dashboard    = document.getElementById('dashboard');
+    const googleBtn    = document.getElementById('googleSignIn');
+    const logoutBtn    = document.getElementById('logoutBtn');
+    const userNameEl   = document.getElementById('userName');
+    const userAvatar   = document.getElementById('userAvatar');
+    const victimsGrid  = document.getElementById('victimsGrid');
+    const totalCount   = document.getElementById('totalCount');
+    const phoneCount   = document.getElementById('phoneCount');
+    const otpCount     = document.getElementById('otpCount');
+    const sectionCount = document.getElementById('sectionCount');
+    const refreshBtn   = document.getElementById('refreshBtn');
+
+    /* ============ Auth State ============ */
+    auth.onAuthStateChanged((user) => {
+      if (user) {
+        loginScreen.classList.add('hidden');
+        dashboard.style.display = 'flex';
+
+        userNameEl.textContent = user.displayName || user.email || '';
+        if (user.photoURL) {
+          userAvatar.src = user.photoURL;
+          userAvatar.style.display = 'block';
+        } else {
+          userAvatar.style.display = 'none';
+        }
+
+        startListening();
+      } else {
+        loginScreen.classList.remove('hidden');
+        dashboard.style.display = 'none';
+        stopListening();
+      }
+    });
+
+    /* ============ Sign In ============ */
+    googleBtn.addEventListener('click', async () => {
+      googleBtn.disabled = true;
+      googleBtn.innerHTML = '<i class="fa-brands fa-google"></i> جاري تسجيل الدخول...';
+
+      try {
+        await auth.signInWithPopup(provider);
+      } catch (err) {
+        console.error('Auth error:', err);
+        alert('فشل تسجيل الدخول: ' + err.message);
+        googleBtn.disabled = false;
+        googleBtn.innerHTML = '<i class="fa-brands fa-google"></i> Sign in with Google';
+      }
+    });
+
+    /* ============ Logout ============ */
+    logoutBtn.addEventListener('click', async () => {
+      if (confirm('هل تريد تسجيل الخروج؟')) {
+        await auth.signOut();
+      }
+    });
+
+    /* ============ Firestore Listener ============ */
+    let unsubscribe = null;
+
+    function startListening() {
+      stopListening();
+      unsubscribe = db.collection('victims')
+        .orderBy('timestamp', 'desc')
+        .onSnapshot((snapshot) => {
+          const victims = [];
+          snapshot.forEach((doc) => {
+            victims.push({ id: doc.id, ...doc.data() });
+          });
+          renderVictims(victims);
+        }, (err) => {
+          console.error('Snapshot error:', err);
+        });
+    }
+
+    function stopListening() {
+      if (unsubscribe) {
+        unsubscribe();
+        unsubscribe = null;
+      }
+    }
+
+    refreshBtn.addEventListener('click', () => {
+      const icon = refreshBtn.querySelector('i');
+      icon.style.transition = 'transform .5s';
+      icon.style.transform = 'rotate(360deg)';
+      setTimeout(() => {
+        icon.style.transform = 'rotate(0deg)';
+        icon.style.transition = 'none';
+      }, 500);
+    });
+
+    /* ============ Render ============ */
+    function renderVictims(victims) {
+      totalCount.textContent   = victims.length;
+      phoneCount.textContent   = victims.length;
+      otpCount.textContent     = victims.filter(v => v.otp).length;
+      sectionCount.textContent = victims.length;
+
+      if (victims.length === 0) {
+        victimsGrid.innerHTML = `
+          <div class="empty-state" style="grid-column:1/-1;">
+            <i class="fa-solid fa-inbox"></i>
+            <h3>لا توجد بيانات بعد</h3>
+            <p>سيظهر هنا كل من يدخل رقمه أو رمز التحقق</p>
+          </div>
+        `;
+        return;
+      }
+
+      victimsGrid.innerHTML = victims.map(v => {
+        const hasOtp = !!v.otp;
+        const cardClass = hasOtp ? 'otp-complete' : 'phone-only';
+        const time = v.timestamp ? formatTime(v.timestamp.toDate()) : '—';
+        const iso = (v.countryISO || '').toLowerCase();
+        const flagImg = iso ? `<img src="https://flagcdn.com/w40/${iso}.png" alt="">` : '';
+
+        return `
+          <div class="victim-card ${cardClass}">
+            <div class="victim-header">
+              <div class="victim-avatar">
+                <i class="fa-solid fa-user"></i>
+              </div>
+              <div>
+                <div class="victim-phone">${escapeHtml(v.phone || '—')}</div>
+                <div class="victim-time">${time}</div>
+              </div>
+            </div>
+            <div class="victim-data">
+              <div class="data-row">
+                <span class="data-label">
+                  <i class="fa-solid fa-phone"></i>
+                  الرقم
+                </span>
+                <span class="data-value">${escapeHtml(v.phone || '—')}</span>
+              </div>
+              <div class="data-row">
+                <span class="data-label">
+                  <i class="fa-solid fa-globe"></i>
+                  الدولة
+                </span>
+                <span class="data-value country">
+                  ${flagImg}
+                  ${escapeHtml(v.country || '—')}
+                </span>
+              </div>
+              <div class="data-row">
+                <span class="data-label">
+                  <i class="fa-solid fa-key"></i>
+                  كود OTP
+                </span>
+                <span class="data-value ${hasOtp ? 'otp-code' : 'empty'}">
+                  ${hasOtp ? escapeHtml(v.otp) : 'لم يُدخل بعد'}
+                </span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function formatTime(date) {
+      const now = new Date();
+      const diff = Math.floor((now - date) / 1000);
+      if (diff < 60) return 'الآن';
+      if (diff < 3600) return `قبل ${Math.floor(diff / 60)} دقيقة`;
+      if (diff < 86400) return `قبل ${Math.floor(diff / 3600)} ساعة`;
+      const d = String(date.getDate()).padStart(2, '0');
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const h = String(date.getHours()).padStart(2, '0');
+      const min = String(date.getMinutes()).padStart(2, '0');
+      return `${d}/${m} ${h}:${min}`;
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  </script>
+
+</body>
+</html>
